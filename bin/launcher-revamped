@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 launcher_revamped_self="$0"
 case "${launcher_revamped_self}" in
 */*) ;;
-*) launcher_revamped_self="$(command -v -- "${launcher_revamped_self}")" ;;
+*) launcher_revamped_self="$(command -v -- "${launcher_revamped_self}")" || exit ;;
 esac
 launcher_revamped_lib="$(cd "${launcher_revamped_self%/*}/../lib" && pwd)" || exit 1
 for launcher_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(LAUNCHER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,25 +17,25 @@ done
 REVAMPED_LIB="${launcher_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/launch.sh
-. "${REVAMPED_LIB}/launch.sh"
+. "${REVAMPED_LIB}/launch.sh" || exit
 
 launcher_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=launcher-revamped REVAMPED_UI_VERSION="${LAUNCHER_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="terminal apps one key away in tmux"
   if [ -n "${LAUNCHER_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${LAUNCHER_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=LAUNCHER_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 launcher_revamped_usage() {
-  launcher_revamped_interface
+  launcher_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -131,10 +131,10 @@ launcher_revamped_doctor_fzf() {
 }
 
 launcher_revamped_doctor_app() {
-  launcher_revamped_field "$1" command
+  launcher_revamped_field "$1" command || return
   [ -n "${LAUNCHER_REVAMPED_VALUE}" ] || return 0
   launcher_revamped_doctor_app_command="${LAUNCHER_REVAMPED_VALUE%% *}"
-  launcher_revamped_field "$1" host
+  launcher_revamped_field "$1" host || return
   if [ -n "${LAUNCHER_REVAMPED_VALUE}" ]; then
     revamped_doctor_line "$1" ok "runs on ${LAUNCHER_REVAMPED_VALUE}"
     return 0
@@ -148,40 +148,38 @@ launcher_revamped_doctor_app() {
 }
 
 launcher_revamped_doctor_apps() {
-  launcher_revamped_plan
+  launcher_revamped_plan || return
   set -f
   for launcher_revamped_doctor_id in ${LAUNCHER_REVAMPED_S_apps}; do
-    launcher_revamped_doctor_app "${launcher_revamped_doctor_id}"
+    launcher_revamped_doctor_app "${launcher_revamped_doctor_id}" || return
   done
   set +f
   [ -z "${LAUNCHER_REVAMPED_MENU_TAKEN}" ] || revamped_doctor_line "prefix ${LAUNCHER_REVAMPED_MENU_TAKEN}" warn "already bound, so the menu has no key; set @launcher_revamped_menu_key"
 }
 
-# shellcheck disable=SC2154
 launcher_revamped_doctor_settings() {
   launcher_revamped_doctor_settings_kinds="${LAUNCHER_REVAMPED_KINDS}"
   launcher_revamped_doctor_settings_values="max_depth	${LAUNCHER_REVAMPED_S_max_depth}
 skip_missing	${LAUNCHER_REVAMPED_S_skip_missing}"
-  [ "${REVAMPED_DOCTOR_MISSING}" -ne 0 ] || launcher_revamped_doctor_settings_apps
+  [ "${REVAMPED_DOCTOR_MISSING}" -ne 0 ] || launcher_revamped_doctor_settings_apps || return
   revamped_doctor_settings "${launcher_revamped_doctor_settings_kinds}" "${launcher_revamped_doctor_settings_values}"
 }
 
 launcher_revamped_doctor_settings_apps() {
   set -f
   for launcher_revamped_doctor_settings_id in ${LAUNCHER_REVAMPED_S_apps}; do
-    launcher_revamped_doctor_settings_app "${launcher_revamped_doctor_settings_id}"
+    launcher_revamped_doctor_settings_app "${launcher_revamped_doctor_settings_id}" || return
   done
   set +f
 }
 
-# shellcheck disable=SC2154
 launcher_revamped_doctor_settings_app() {
-  launcher_revamped_field "$1" mode
+  launcher_revamped_field "$1" mode || return
   launcher_revamped_doctor_settings_kinds="${launcher_revamped_doctor_settings_kinds}
 $1_mode	${LAUNCHER_REVAMPED_MODES}"
   launcher_revamped_doctor_settings_values="${launcher_revamped_doctor_settings_values}
 $1_mode	${LAUNCHER_REVAMPED_VALUE}"
-  launcher_revamped_field "$1" reuse
+  launcher_revamped_field "$1" reuse || return
   launcher_revamped_doctor_settings_kinds="${launcher_revamped_doctor_settings_kinds}
 $1_reuse	on off"
   launcher_revamped_doctor_settings_values="${launcher_revamped_doctor_settings_values}
@@ -190,33 +188,33 @@ $1_reuse	${LAUNCHER_REVAMPED_VALUE}"
 
 launcher_revamped_doctor() {
   revamped_doctor_tmux
-  revamped_doctor_core_tools awk sed tr
+  revamped_doctor_core_tools awk sed tr || return
   launcher_revamped_doctor_fzf
-  [ "${REVAMPED_DOCTOR_MISSING}" -ne 0 ] || launcher_revamped_doctor_apps
-  launcher_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_finish
+  [ "${REVAMPED_DOCTOR_MISSING}" -ne 0 ] || launcher_revamped_doctor_apps || return
+  launcher_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 launcher_revamped_list() {
-  launcher_revamped_plan
+  launcher_revamped_plan || return
   if [ -n "${launcher_revamped_json}" ]; then
-    launcher_revamped_json
+    launcher_revamped_json || return
     return 0
   fi
   launcher_revamped_lines
 }
 
 launcher_revamped_apply_command() {
-  launcher_revamped_apply
-  launcher_revamped_count=$(launcher_revamped_bindings)
+  launcher_revamped_apply || return
+  launcher_revamped_count=$(launcher_revamped_bindings) || return
   printf 'Applied. %s keys are bound.\n' "${launcher_revamped_count}"
 }
 
 launcher_revamped_menu() {
-  revamped_cli_require_terminal
-  launcher_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  launcher_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${launcher_revamped_choice}" in
   "List the bindings") launcher_revamped_list ;;
   "Apply them now") launcher_revamped_apply_command ;;
@@ -238,18 +236,18 @@ launcher_revamped_dispatch() {
 
 launcher_revamped_known() {
   [ "$1" != --theme ] || return 0
-  launcher_revamped_known_name=$(launcher_revamped_setting_name "$1")
+  launcher_revamped_known_name=$(launcher_revamped_setting_name "$1") || return
   [ -n "${launcher_revamped_known_name}" ] || launcher_revamped_usage "unknown option '$1'"
 }
 
 launcher_revamped_set() {
-  launcher_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  launcher_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "LAUNCHER_REVAMPED_${launcher_revamped_set_upper}=$2"
 }
 
 launcher_revamped_option() {
-  launcher_revamped_option_name=$(launcher_revamped_setting_name "$1")
-  [ -n "${launcher_revamped_option_name}" ] || launcher_revamped_usage "unknown option '$1'"
+  launcher_revamped_option_name=$(launcher_revamped_setting_name "$1") || return
+  [ -n "${launcher_revamped_option_name}" ] || launcher_revamped_usage "unknown option '$1'" || return
   launcher_revamped_set "${launcher_revamped_option_name}" "$2"
 }
 
@@ -265,19 +263,19 @@ launcher_revamped_main() {
     0:--json) launcher_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${launcher_revamped_arg}" ;;
     0:--theme=*) launcher_revamped_theme="${launcher_revamped_arg#--theme=}" ;;
-    0:--*=*) launcher_revamped_option "${launcher_revamped_arg%%=*}" "${launcher_revamped_arg#*=}" ;;
+    0:--*=*) launcher_revamped_option "${launcher_revamped_arg%%=*}" "${launcher_revamped_arg#*=}" || return ;;
     0:--*)
-      launcher_revamped_known "${launcher_revamped_arg}"
-      [ "${launcher_revamped_count}" -gt 0 ] || launcher_revamped_usage "option '${launcher_revamped_arg}' needs a value"
+      launcher_revamped_known "${launcher_revamped_arg}" || return
+      [ "${launcher_revamped_count}" -gt 0 ] || launcher_revamped_usage "option '${launcher_revamped_arg}' needs a value" || return
       if [ "${launcher_revamped_arg}" = --theme ]; then
         launcher_revamped_theme="$1"
       else
-        launcher_revamped_option "${launcher_revamped_arg}" "$1"
+        launcher_revamped_option "${launcher_revamped_arg}" "$1" || return
       fi
       shift
       launcher_revamped_count=$((launcher_revamped_count - 1))
       ;;
-    0:-?*) launcher_revamped_usage "unknown option '${launcher_revamped_arg}'" ;;
+    0:-?*) launcher_revamped_usage "unknown option '${launcher_revamped_arg}'" || return ;;
     *) set -- "$@" "${launcher_revamped_arg}" ;;
     esac
   done
@@ -287,7 +285,7 @@ launcher_revamped_main() {
 launcher_revamped_run() {
   launcher_revamped_run_theme="$1"
   shift
-  [ -z "${launcher_revamped_json}" ] || [ "${1:-}" = list ] || launcher_revamped_usage "option '--json' works only with list"
+  [ -z "${launcher_revamped_json}" ] || [ "${1:-}" = list ] || launcher_revamped_usage "option '--json' works only with list" || return
   case "${1:-}:$#" in
   apply:*) launcher_revamped_apply ;;
   launch:1) launcher_revamped_usage "no app given" ;;
@@ -298,8 +296,8 @@ launcher_revamped_run() {
   pick:*) launcher_revamped_pick ;;
   launch-picked:*) launcher_revamped_launch_picked ;;
   *)
-    launcher_revamped_interface
-    revamped_cli_start "${launcher_revamped_run_theme}"
+    launcher_revamped_interface || return
+    revamped_cli_start "${launcher_revamped_run_theme}" || return
     launcher_revamped_dispatch "$@"
     ;;
   esac

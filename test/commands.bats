@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -14,8 +13,9 @@ setup() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" "$@"
 }
 
 plain_tty() {
@@ -43,7 +43,8 @@ option() {
 
 @test "commands - list --json prints one JSON object" {
   # Arrange
-  export LAUNCHER_REVAMPED_MENU_KEY=none LAUNCHER_REVAMPED_PICKER_KEY=P
+  export LAUNCHER_REVAMPED_MENU_KEY=none
+  export LAUNCHER_REVAMPED_PICKER_KEY=P
 
   # Act
   tool list --json
@@ -66,10 +67,11 @@ option() {
 @test "commands - apply binds every key in one tmux call and prints nothing" {
   # Arrange
   export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" apply
+  run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -241,7 +243,8 @@ option() {
 
 @test "commands - an inherited guard variable of the plugin is ignored" {
   # Arrange
-  export LAUNCHER_REVAMPED_LAUNCHER_LOADED=1 LAUNCHER_REVAMPED_CORE_LOADED=1
+  export LAUNCHER_REVAMPED_LAUNCHER_LOADED=1
+  export LAUNCHER_REVAMPED_CORE_LOADED=1
 
   # Act
   tool version

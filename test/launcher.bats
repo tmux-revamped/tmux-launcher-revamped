@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -22,13 +21,13 @@ plan_at() {
 
 refuse() {
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nfor a in "$@"; do [ "$a" != ";" ] || exit 1; [ "$a" != BAD ] || { printf "unknown key: BAD\\n" >&2; exit 1; }; done\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nfor a in \"\$@\"; do [ \"\$a\" != \";\" ] || exit 1; [ \"\$a\" != BAD ] || { printf \"unknown key: BAD\\\\n\" >&2; exit 1; }; done\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 }
 
 @test "launcher - the version is read from tmux -V, next and rc builds included" {
   # Arrange
-  local script='for v in "tmux 3.6" "tmux next-3.7" "tmux 3.5a" "tmux master"; do printf "[%s]" "$(launcher_revamped_parse_version "${v}")"; done'
+  local script="for v in \"tmux 3.6\" \"tmux next-3.7\" \"tmux 3.5a\" \"tmux master\"; do printf \"[%s]\" \"\$(launcher_revamped_parse_version \"\${v}\")\"; done"
 
   # Act
   lib_run launcher "${script}"
@@ -39,7 +38,7 @@ refuse() {
 
 @test "launcher - version_ge compares major and minor numbers" {
   # Arrange
-  local script='for p in "3.2 3.2" "3.10 3.2" "4.0 3.9" "3.1 3.2" "2.9 3.0" "x 3.2" ""; do set -- ${p}; if launcher_revamped_version_ge "${1:-}" "${2:-}"; then printf y; else printf n; fi; done'
+  local script="for p in \"3.2 3.2\" \"3.10 3.2\" \"4.0 3.9\" \"3.1 3.2\" \"2.9 3.0\" \"x 3.2\" \"\"; do set -- \${p}; if launcher_revamped_version_ge \"\${1:-}\" \"\${2:-}\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run launcher "${script}"
@@ -164,10 +163,10 @@ refuse() {
 
 @test "launcher - an empty app list binds an empty menu" {
   # Arrange
-  export LAUNCHER_REVAMPED_APPS=''
+  local launcher_revamped_apps=''
 
   # Act
-  plan_at 3.6
+  LAUNCHER_REVAMPED_APPS="${launcher_revamped_apps}" plan_at 3.6
 
   # Assert
   [[ "${output}" == "bind-key -N Launcher menu M-a display-menu -T Launchers" ]]
@@ -190,7 +189,7 @@ refuse() {
   export PROBE_LIB="/tmp/it's #1/lib"
 
   # Act
-  lib_run launcher 'REVAMPED_LIB="${PROBE_LIB}"; launcher_revamped_plan_tool; printf "%s\n" "${LAUNCHER_REVAMPED_TOOL}"; eval "printf \"%s\\n\" ${LAUNCHER_REVAMPED_TOOL}"'
+  lib_run launcher "REVAMPED_LIB=\"\${PROBE_LIB}\"; launcher_revamped_plan_tool; printf \"%s\\n\" \"\${LAUNCHER_REVAMPED_TOOL}\"; eval \"printf \\\"%s\\\\n\\\" \${LAUNCHER_REVAMPED_TOOL}\""
 
   # Assert
   [[ "${lines[0]}" != *"#"* ]]
@@ -201,10 +200,13 @@ refuse() {
   # Arrange
   local carried=" --apps 'demo' --marker '.git' --demo-command 'less -N'"
   option picker_key P
-  export LAUNCHER_REVAMPED_APPS=demo LAUNCHER_REVAMPED_DEMO_KEY=D LAUNCHER_REVAMPED_DEMO_COMMAND="less -N" LAUNCHER_REVAMPED_MARKER=.git
+  local launcher_revamped_apps=demo
+  export LAUNCHER_REVAMPED_DEMO_KEY=D
+  local launcher_revamped_demo_command="less -N"
+  export LAUNCHER_REVAMPED_MARKER=.git
 
   # Act
-  plan_at 3.8
+  LAUNCHER_REVAMPED_APPS="${launcher_revamped_apps}" LAUNCHER_REVAMPED_DEMO_COMMAND="${launcher_revamped_demo_command}" plan_at 3.8
 
   # Assert
   [[ "${output}" == *"bind-key -N Launch demo D run-shell -b TMUX_PANE=#{pane_id} '"*"/bin/launcher-revamped'${carried} launch 'demo'"* ]]
@@ -215,10 +217,11 @@ refuse() {
 
 @test "launcher - a carried value keeps its quote and writes its hash without one" {
   # Arrange
-  export LAUNCHER_REVAMPED_APPS=demo LAUNCHER_REVAMPED_DEMO_COMMAND="less '#1 notes'"
+  local launcher_revamped_apps=demo
+  local launcher_revamped_demo_command="less '#1 notes'"
 
   # Act
-  lib_run launcher 'launcher_revamped_load "${LAUNCHER_REVAMPED_GLOBALS}"; carried=$(launcher_revamped_carried); printf "%s\n" "${carried}"; eval "set -- ${carried}"; printf "%s\n" "$4"'
+  LAUNCHER_REVAMPED_APPS="${launcher_revamped_apps}" LAUNCHER_REVAMPED_DEMO_COMMAND="${launcher_revamped_demo_command}" lib_run launcher "launcher_revamped_load \"\${LAUNCHER_REVAMPED_GLOBALS}\"; carried=\$(launcher_revamped_carried); printf \"%s\\n\" \"\${carried}\"; eval \"set -- \${carried}\"; printf \"%s\\n\" \"\$4\""
 
   # Assert
   [[ "${lines[0]}" != *"#"* ]]
@@ -244,7 +247,7 @@ refuse() {
   export PROBE_WORD="it's a b"
 
   # Act
-  lib_run launcher 'launcher_revamped_quote "${PROBE_WORD}"'
+  lib_run launcher "launcher_revamped_quote \"\${PROBE_WORD}\""
 
   # Assert
   [[ "${output}" == "'it'\\''s a b'" ]]
@@ -254,31 +257,31 @@ refuse() {
   # Arrange
   option lazygit_key C-g
   option picker_key P
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run launcher launcher_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run launcher launcher_revamped_apply
 
   # Assert
-  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|Launchers|lazygit||run-shell' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|Launchers|lazygit||run-shell' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|;$' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;$' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "launcher - apply calls tmux for nothing when no key is bound" {
   # Arrange
   option menu_key none
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run launcher launcher_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run launcher launcher_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
@@ -295,7 +298,7 @@ refuse() {
 
 @test "launcher - json escapes quotes and backslashes" {
   # Arrange
-  local script='LAUNCHER_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\n")"; launcher_revamped_json'
+  local script="LAUNCHER_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\n\")\"; launcher_revamped_json"
 
   # Act
   lib_run launcher "${script}"
@@ -317,7 +320,7 @@ refuse() {
 
 @test "launcher - a setting name comes from a global or an app field" {
   # Arrange
-  local script='for o in --menu-key --lazygit-key --my-app-exit --_key --lazygit- --lazygit-colour --colour; do printf "[%s]" "$(launcher_revamped_setting_name "$o")"; done'
+  local script="for o in --menu-key --lazygit-key --my-app-exit --_key --lazygit- --lazygit-colour --colour; do printf \"[%s]\" \"\$(launcher_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run launcher "${script}"
@@ -331,7 +334,7 @@ refuse() {
   option lazygit_mode split
   option yazi_width 50%
   export LAUNCHER_REVAMPED_LAZYGIT_MODE=window
-  local script='launcher_revamped_load_apps "lazygit yazi"; for f in "lazygit mode" "yazi mode" "yazi width" "yazi height" "yazi name"; do set -- ${f}; launcher_revamped_field "$1" "$2"; printf "[%s]" "${LAUNCHER_REVAMPED_VALUE}"; done'
+  local script="launcher_revamped_load_apps \"lazygit yazi\"; for f in \"lazygit mode\" \"yazi mode\" \"yazi width\" \"yazi height\" \"yazi name\"; do set -- \${f}; launcher_revamped_field \"\$1\" \"\$2\"; printf \"[%s]\" \"\${LAUNCHER_REVAMPED_VALUE}\"; done"
 
   # Act
   lib_run launcher "${script}"
@@ -356,16 +359,16 @@ refuse() {
   # Arrange
   refuse
   option picker_key BAD
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run launcher launcher_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run launcher launcher_revamped_apply
 
   # Assert
   [[ "${status}" -eq 1 ]]
   [[ "${output}" == *"unknown key: BAD"* ]]
-  run grep -c '|;|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;|' "${tmux_argv}"
   [[ "${output}" == "0" ]]
-  run grep -c '^bind-key\|^set-option' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" -ge 1 ]]
 }

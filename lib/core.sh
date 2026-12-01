@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${LAUNCHER_REVAMPED_CORE_LOADED:-}" ] && return 0
 LAUNCHER_REVAMPED_CORE_LOADED=1

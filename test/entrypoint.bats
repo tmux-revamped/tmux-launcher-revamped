@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -10,7 +9,7 @@ setup() {
   ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
   setup_tmux_server
   tmux rename-window -t test main
-  PROJECT="${BATS_TEST_TMPDIR}/project"
+  PROJECT="${BATS_TEST_TMPDIR:?}/project"
   mkdir -p "${PROJECT}/.git" "${PROJECT}/src"
 }
 
@@ -35,7 +34,7 @@ attached() {
 
 settled() {
   local delay
-  for delay in 0.01 0.02 0.05 0.1 0.2 0.5 1 1 2; do
+  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2; do
     "$@" && return 0
     sleep "${delay}"
   done
@@ -61,10 +60,11 @@ key_binding() {
 }
 
 launch() {
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
   local pane
   pane=$(tmux display-message -p -t test '#{pane_id}')
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" TMUX_PANE="${pane}" run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/launcher-revamped" launch "$@"
+  TMUX="${TMUX_SOCKET},1,0" TMUX_PANE="${pane}" run --separate-stderr "${shell[@]}" "${ROOT}/bin/launcher-revamped" launch "$@"
 }
 
 settled_windows() {
@@ -274,27 +274,27 @@ start_in() {
   set_option @launcher_revamped_dash_group 'one ghost two'
   set_option @launcher_revamped_one_command 'sleep 30'
   set_option @launcher_revamped_two_command 'sleep 31'
-  export LAUNCHER_REVAMPED_GHOST_COMMAND=''
+  local launcher_revamped_ghost_command=''
 
   # Act
-  launch dash
+  LAUNCHER_REVAMPED_GHOST_COMMAND="${launcher_revamped_ghost_command}" launch dash
 
   # Assert
-  run windows
+  LAUNCHER_REVAMPED_GHOST_COMMAND="${launcher_revamped_ghost_command}" run windows
   [[ "${lines[1]}" == "one 2 "* ]]
 }
 
 @test "launch - a group whose members have no command opens nothing" {
   # Arrange
   set_option @launcher_revamped_dash_group 'ghost'
-  export LAUNCHER_REVAMPED_GHOST_COMMAND=''
+  local launcher_revamped_ghost_command=''
 
   # Act
-  launch dash
+  LAUNCHER_REVAMPED_GHOST_COMMAND="${launcher_revamped_ghost_command}" launch dash
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run windows
+  LAUNCHER_REVAMPED_GHOST_COMMAND="${launcher_revamped_ghost_command}" run windows
   [[ "${#lines[@]}" -eq 1 ]]
 }
 
@@ -336,7 +336,7 @@ start_in() {
   set_option @launcher_revamped_demo_mode window
   set_option @launcher_revamped_demo_marker .git
   set_option @launcher_revamped_demo_command 'sleep 30'
-  set_option @launcher_revamped_demo_if '[ -d "$LAUNCHER_PATH/.git" ]'
+  set_option @launcher_revamped_demo_if "[ -d \"\$LAUNCHER_PATH/.git\" ]"
 
   # Act
   launch demo
@@ -364,10 +364,11 @@ start_in() {
 @test "doctor - a menu key the person bound is reported as skipped" {
   # Arrange
   tmux bind-key -T prefix M-a display-message mine
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/launcher-revamped" doctor
+  TMUX="${TMUX_SOCKET},1,0" run --separate-stderr "${shell[@]}" "${ROOT}/bin/launcher-revamped" doctor
 
   # Assert
   [[ "${output}" =~ prefix\ M-a\ +warn\ +already\ bound,\ so\ the\ menu\ has\ no\ key ]]
@@ -456,4 +457,41 @@ file_is() {
   host_lacks 'returned'
   run tmux display-message -p -t test '#{pane_in_mode}'
   [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${LAUNCHER_REVAMPED_GLOBALS}" | cut -f 1' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@launcher_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+
+  # Act
+  tmux run-shell "'${ROOT}/launcher-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/launcher.sh\"; LAUNCHER_REVAMPED_PLAN=; launcher_revamped_emit set-option -g @several \"\$2\"; launcher_revamped_lines; launcher_revamped_json; launcher_revamped_send \"\${LAUNCHER_REVAMPED_PLAN}\"; LAUNCHER_REVAMPED_PLAN=; launcher_revamped_emit set-option -g @again \"\$2\"; launcher_revamped_apply_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

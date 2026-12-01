@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${LAUNCHER_REVAMPED_STATE_LOADED:-}" ] && return 0
 LAUNCHER_REVAMPED_STATE_LOADED=1
@@ -28,7 +27,6 @@ LAUNCHER_REVAMPED_TOOL=""
 LAUNCHER_REVAMPED_VALUE=""
 LAUNCHER_REVAMPED_PATH=""
 LAUNCHER_REVAMPED_MENU_TAKEN=""
-REVAMPED_LOG_NS=launcher-revamped
 LAUNCHER_REVAMPED_KINDS='max_depth	number
 skip_missing	on off'
 LAUNCHER_REVAMPED_MODES='popup window split'

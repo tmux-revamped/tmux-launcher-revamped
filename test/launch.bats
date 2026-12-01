@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -20,8 +19,9 @@ option() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/launcher-revamped" "$@"
 }
 
 opened() {
@@ -36,26 +36,26 @@ fake_fzf() {
 
 @test "launch - lazygit opens a popup at the pane's folder by default" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.6
+  local tmux_version=3.6
 
   # Act
-  tool launch lazygit
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" tool launch lazygit
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run opened
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" run opened
   [[ "${output}" == "display-popup|-E|-w|80%|-h|80%|-d|##{pane_current_path}|lazygit" ]]
 }
 
 @test "launch - a popup opens as a window before tmux 3.2" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.1
+  local tmux_version=3.1
 
   # Act
-  tool launch lazygit
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" tool launch lazygit
 
   # Assert
-  run opened
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" run opened
   [[ "${output}" == "new-window|-n|lazygit|-c|##{pane_current_path}|lazygit" ]]
 }
 
@@ -154,10 +154,10 @@ fake_fzf() {
   # Arrange
   local root="${BATS_TEST_TMPDIR}/proj"
   mkdir -p "${root}/a/b/.git" "${root}/.git" "${root}/a/b/c/d"
-  export PROBE_START="${root}/a/b/c/d"
+  local probe_start="${root}/a/b/c/d"
 
   # Act
-  lib_run launch 'launcher_revamped_walk "${PROBE_START}" .git 20'
+  PROBE_START="${probe_start}" lib_run launch "launcher_revamped_walk \"\${PROBE_START}\" .git 20"
 
   # Assert
   [[ "${output}" == "${BATS_TEST_TMPDIR}/proj/a/b" ]]
@@ -167,10 +167,10 @@ fake_fzf() {
   # Arrange
   local root="${BATS_TEST_TMPDIR}/proj"
   mkdir -p "${root}/.git" "${root}/a/b"
-  export PROBE_START="${root}/a/b"
+  local probe_start="${root}/a/b"
 
   # Act
-  lib_run launch 'launcher_revamped_walk "${PROBE_START}" .git 2; printf "|"; launcher_revamped_walk "${PROBE_START}" .git 3'
+  PROBE_START="${probe_start}" lib_run launch "launcher_revamped_walk \"\${PROBE_START}\" .git 2; printf \"|\"; launcher_revamped_walk \"\${PROBE_START}\" .git 3"
 
   # Assert
   [[ "${output}" == "${BATS_TEST_TMPDIR}/proj/a/b|${BATS_TEST_TMPDIR}/proj" ]]
@@ -192,10 +192,10 @@ fake_fzf() {
   local root="${BATS_TEST_TMPDIR}/proj"
   mkdir -p "${root}/.hg" "${root}/x"
   option marker .hg
-  export PROBE_START="${root}/x"
+  local probe_start="${root}/x"
 
   # Act
-  lib_run launch 'launcher_revamped_load "${LAUNCHER_REVAMPED_GLOBALS}"; LAUNCHER_REVAMPED_PATH="${PROBE_START}"; launcher_revamped_scope lazygit'
+  PROBE_START="${probe_start}" lib_run launch "launcher_revamped_load \"\${LAUNCHER_REVAMPED_GLOBALS}\"; LAUNCHER_REVAMPED_PATH=\"\${PROBE_START}\"; launcher_revamped_scope lazygit"
 
   # Assert
   [[ "${output}" == "${BATS_TEST_TMPDIR}/proj" ]]
