@@ -7,7 +7,8 @@ rm -rf "${demo}"
 mkdir -p "${demo}/home" "${demo}/bin" "${demo}/project/src"
 tmux_path=$(command -v tmux)
 ln -s "${tmux_path}" "${demo}/bin/tmux"
-lazygit_version=$(lazygit --version 2>/dev/null | sed -n 's/.*[ ,]version=\([^,]*\),.*/\1/p')
+lazygit_raw=$(lazygit --version 2>/dev/null) || lazygit_raw=""
+lazygit_version=$(printf '%s\n' "${lazygit_raw}" | sed -n 's/.*[ ,]version=\([^,]*\),.*/\1/p')
 mkdir -p "${demo}/tmux-launcher-revamped"
 cp -Rpf "${SCREENS_REPO}/bin" "${SCREENS_REPO}/lib" "${SCREENS_REPO}/launcher-revamped.tmux" "${demo}/tmux-launcher-revamped/"
 for lazygit_dir in "${demo}/home/Library/Application Support/lazygit" "${demo}/home/.config/lazygit"; do

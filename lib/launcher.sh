@@ -125,7 +125,8 @@ launcher_revamped_literal() {
 }
 
 launcher_revamped_carried_rows() {
-  env | LAUNCHER_REVAMPED_ROWS="$1" awk '
+  launcher_revamped_carried_rows_env=$(env) || launcher_revamped_carried_rows_env=""
+  printf '%s\n' "${launcher_revamped_carried_rows_env}" | LAUNCHER_REVAMPED_ROWS="$1" awk '
     BEGIN {
       count = split(ENVIRON["LAUNCHER_REVAMPED_ROWS"], rows, "\n")
       for (i = 1; i <= count; i++) {
@@ -198,7 +199,8 @@ launcher_revamped_plan_app() {
 }
 
 launcher_revamped_binding() {
-  tmux list-keys -T prefix 2>/dev/null | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
+  launcher_revamped_binding_keys=$(tmux list-keys -T prefix 2>/dev/null) || launcher_revamped_binding_keys=""
+  printf '%s' "${launcher_revamped_binding_keys}" | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
 }
 
 launcher_revamped_menu_items() {

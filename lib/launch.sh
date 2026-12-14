@@ -160,7 +160,8 @@ launcher_revamped_pick() {
     return 1
   fi
   launcher_revamped_load "${LAUNCHER_REVAMPED_GLOBALS}" || return
-  launcher_revamped_pick_choice=$(printf '%s\n' "${LAUNCHER_REVAMPED_S_apps}" | awk '{ for (i = 1; i <= NF; i++) { print $i } }' | fzf) || launcher_revamped_pick_choice=""
+  launcher_revamped_pick_apps=$(printf '%s\n' "${LAUNCHER_REVAMPED_S_apps}" | awk '{ for (i = 1; i <= NF; i++) { print $i } }') || launcher_revamped_pick_apps=""
+  launcher_revamped_pick_choice=$(printf '%s\n' "${launcher_revamped_pick_apps}" | fzf) || launcher_revamped_pick_choice=""
   tmux set-option -gq "${LAUNCHER_REVAMPED_PICKED}" "${launcher_revamped_pick_choice}"
 }
 
