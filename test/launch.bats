@@ -267,3 +267,17 @@ fake_fzf() {
   run opened
   [[ -z "${output}" ]]
 }
+
+@test "launch - a group whose start folder reads empty hands tmux an empty folder" {
+  # Arrange
+  option one_command 'sleep 30'
+  option two_command 'sleep 31'
+
+  # Act
+  lib_call launch launcher_revamped_group 'one two' ''
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run opened
+  [[ "${output}" == "new-window|-n|one|-c||sleep 30|;|split-window|-c||sleep 31|;|select-layout|tiled" ]]
+}

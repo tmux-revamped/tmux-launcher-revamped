@@ -85,7 +85,7 @@ start_in() {
   local want now tries=0 start
   want=$(cd "$1" && pwd -P)
   start=$(printf '%s\n' "$1" | sed 's/#/##/g')
-  tmux respawn-pane -k -t test -c "${start}"
+  tmux respawn-pane -k -t test -c "${start}" 'exec sleep 300'
   now=$(tmux display-message -p -t test '#{pane_current_path}')
   while [[ "${now}" != "${want}" ]]; do
     tries=$((tries + 1))

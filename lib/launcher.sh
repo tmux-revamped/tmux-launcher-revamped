@@ -104,7 +104,7 @@ launcher_revamped_read_version() {
 launcher_revamped_emit() {
   for launcher_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${launcher_revamped_emit_arg}"
-    LAUNCHER_REVAMPED_PLAN="${LAUNCHER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    LAUNCHER_REVAMPED_PLAN="${LAUNCHER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${LAUNCHER_REVAMPED_EMPTY}}
 "
   done
   LAUNCHER_REVAMPED_PLAN="${LAUNCHER_REVAMPED_PLAN}

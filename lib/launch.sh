@@ -110,23 +110,21 @@ launcher_revamped_open() {
 launcher_revamped_group() {
   launcher_revamped_load_apps "$1" || return
   launcher_revamped_group_scope="$2"
-  launcher_revamped_group_plan=""
+  LAUNCHER_REVAMPED_PLAN=""
   set -f
   for launcher_revamped_group_member in $1; do
     launcher_revamped_field "${launcher_revamped_group_member}" command || return
     [ -n "${LAUNCHER_REVAMPED_VALUE}" ] || continue
-    if [ -z "${launcher_revamped_group_plan}" ]; then
-      launcher_revamped_group_plan=$(printf 'new-window\n-n\n%s\n-c\n%s\n%s\n\n' "${launcher_revamped_group_member}" "${launcher_revamped_group_scope}" "${LAUNCHER_REVAMPED_VALUE}")
+    if [ -z "${LAUNCHER_REVAMPED_PLAN}" ]; then
+      launcher_revamped_emit new-window -n "${launcher_revamped_group_member}" -c "${launcher_revamped_group_scope}" "${LAUNCHER_REVAMPED_VALUE}"
     else
-      launcher_revamped_group_plan=$(printf '%s\n\nsplit-window\n-c\n%s\n%s\n\n' "${launcher_revamped_group_plan}" "${launcher_revamped_group_scope}" "${LAUNCHER_REVAMPED_VALUE}")
+      launcher_revamped_emit split-window -c "${launcher_revamped_group_scope}" "${LAUNCHER_REVAMPED_VALUE}"
     fi
   done
   set +f
-  [ -n "${launcher_revamped_group_plan}" ] || return 0
-  launcher_revamped_send "${launcher_revamped_group_plan}
-
-select-layout
-tiled"
+  [ -n "${LAUNCHER_REVAMPED_PLAN}" ] || return 0
+  launcher_revamped_emit select-layout tiled
+  launcher_revamped_send "${LAUNCHER_REVAMPED_PLAN}"
 }
 
 launcher_revamped_launch() {
