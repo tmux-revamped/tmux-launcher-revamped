@@ -81,6 +81,16 @@ windows() {
   tmux list-windows -F '#{window_name} #{window_panes} #{pane_current_path}'
 }
 
+settled_paths() {
+  local tries=0
+  run tmux list-panes -t "$1" -F '#{pane_current_path}'
+  while [[ "${output}" != "$2" && "${tries}" -lt 300 ]]; do
+    tries=$((tries + 1))
+    sleep 0.01
+    run tmux list-panes -t "$1" -F '#{pane_current_path}'
+  done
+}
+
 start_in() {
   local want now tries=0 start
   want=$(cd "$1" && pwd -P)
@@ -237,7 +247,7 @@ start_in() {
 
 @test "launch - a group starts every member in a folder whose name holds such a hash" {
   # Arrange
-  local folder="${BATS_TEST_TMPDIR}/it's #S dir" real paths
+  local folder="${BATS_TEST_TMPDIR}/it's #S dir" real
   mkdir -p "${folder}"
   real=$(cd "${folder}" && pwd -P)
   start_in "${folder}"
@@ -251,8 +261,8 @@ start_in() {
   # Assert
   [[ "${status}" -eq 0 ]]
   settled_windows "one 2 ${real}"
-  paths=$(tmux list-panes -t test:one -F '#{pane_current_path}')
-  [[ "${paths}" == "${real}"$'\n'"${real}" ]]
+  settled_paths test:one "${real}"$'\n'"${real}"
+  [[ "${output}" == "${real}"$'\n'"${real}" ]]
 }
 
 @test "launch - a split opens beside the work in the pane's folder" {
