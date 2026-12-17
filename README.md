@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-launcher-revamped</h1>
 
-# tmux-launcher-revamped
+<div align="center">
 
 <strong>Open any terminal app in a tmux popup, window or split from one menu, starting at the project root.</strong>
 
@@ -44,7 +44,7 @@ You list the apps you use, such as lazygit, yazi, htop or k9s. `prefix M-a` open
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor; a popup app opens as a window on an older tmux |
 | fzf | any | the app picker, only when `@launcher_revamped_picker_key` is set |
 | gum | optional | the menu, tables and colours of `launcher-revamped`; without it every command prints plain text |
@@ -80,7 +80,7 @@ run-shell ~/.tmux/plugins/tmux-launcher-revamped/launcher-revamped.tmux
 Press `prefix M-a`. The menu lists every app in `@launcher_revamped_apps`, which defaults to lazygit in a popup and yazi in a window. A menu key you bound before the plugin loaded stays yours, and `doctor` says so.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `launcher-revamped apply` | Binds every key now; the entry point runs it when tmux loads the plugin |
 | `launcher-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `launcher-revamped launch ID [ARG...]` | Opens the app `ID`; each word after it becomes one quoted argument |
@@ -92,7 +92,7 @@ Press `prefix M-a`. The menu lists every app in `@launcher_revamped_apps`, which
 | `launcher-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@launcher_revamped_apps` | `lazygit yazi` | The app IDs the menu lists |
 | `@launcher_revamped_menu_key` | `M-a` | The prefix key for the menu; `off` or `none` binds no menu |
 | `@launcher_revamped_picker_key` | none | The prefix key for the fzf app picker |
@@ -124,7 +124,7 @@ set -g @launcher_revamped_dash_group 'lazygit htop'
 ```
 
 | Field | Default | Meaning |
-|:------|:--------|:--------|
+| :------ | :-------- | :-------- |
 | `_key` | none | The app's own prefix key |
 | `_command` | the ID | What it runs |
 | `_mode` | `popup`, `window` for yazi | `popup`, `window` or `split`; a popup needs tmux 3.2 |
@@ -198,19 +198,19 @@ The command is built as `pre && env VARS command ARGS; exit`, and a host wraps a
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -237,7 +237,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

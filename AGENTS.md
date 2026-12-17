@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-launcher-revamped. What it is
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`launcher-revamped.tmux`](launcher-revamped.tmux) | The entry point TPM runs: it runs `bin/launcher-revamped apply` |
 | [`bin/launcher-revamped`](bin/launcher-revamped) | The command: `apply`, `list`, `launch`, `pick`, `launch-picked`, `doctor`, `version`, `help` and the menu. `apply`, `launch`, `pick` and `launch-picked` run without loading the interface modules |
 | [`lib/launcher.sh`](lib/launcher.sh) | Reading the settings, the version checks and the binding plan |

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-launcher-revamped</h1>
 
-# tmux-launcher-revamped
+<div align="center">
 
 <strong>lazygit や yazi などのターミナルアプリを、1 つのメニューから tmux のポップアップ、ウィンドウ、分割で開きます。開く場所はプロジェクトのルートです。</strong>
 
@@ -44,7 +44,7 @@ yazi               warn     yazi is not installed
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。古い版ではポップアップのアプリがウィンドウで開きます |
 | fzf | 任意 | アプリピッカー。`@launcher_revamped_picker_key` を設定したときだけ使います |
 | gum | 任意 | `launcher-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -80,7 +80,7 @@ run-shell ~/.tmux/plugins/tmux-launcher-revamped/launcher-revamped.tmux
 `prefix M-a` を押します。メニューには `@launcher_revamped_apps` のすべてのアプリが並びます。既定は、ポップアップで開く lazygit とウィンドウで開く yazi です。プラグインの読み込み前に自分で割り当てたメニューキーはそのまま残り、`doctor` がそれを知らせます。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `launcher-revamped apply` | 適用時のキーをすべて割り当てます。プラグインの読み込み時にエントリーポイントが実行します |
 | `launcher-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | `launcher-revamped launch ID [ARG...]` | アプリ `ID` を開きます。後ろの各単語は、クォートされた 1 つの引数になります |
@@ -92,7 +92,7 @@ run-shell ~/.tmux/plugins/tmux-launcher-revamped/launcher-revamped.tmux
 | `launcher-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@launcher_revamped_apps` | `lazygit yazi` | メニューに並ぶアプリの ID |
 | `@launcher_revamped_menu_key` | `M-a` | メニューの prefix キー。`off` または `none` でメニューを割り当てません |
 | `@launcher_revamped_picker_key` | なし | fzf のアプリピッカーの prefix キー |
@@ -124,7 +124,7 @@ set -g @launcher_revamped_dash_group 'lazygit htop'
 ```
 
 | フィールド | 既定値 | 意味 |
-|:------|:--------|:--------|
+| :------ | :-------- | :-------- |
 | `_key` | なし | アプリ専用の prefix キー |
 | `_command` | ID | 実行するもの |
 | `_mode` | `popup`、yazi は `window` | `popup`、`window`、`split` のどれか。ポップアップには tmux 3.2 が必要です |
@@ -198,19 +198,19 @@ yazi、lf、ranger のように画像をプレビューするファイルマネ�
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -237,7 +237,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-launcher-revamped</h1>
 
-# tmux-launcher-revamped
+<div align="center">
 
 <strong>從一個選單在 tmux 的彈出視窗、視窗或分割窗格中開啟 lazygit、yazi 等終端應用程式，從項目根目錄開始。</strong>
 
@@ -44,7 +44,7 @@ yazi               warn     yazi is not installed
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 系列的最低版本；較舊的版本中彈出視窗應用程式會以視窗開啟 |
 | fzf | 任何 | 應用程式選擇器，只在設定了 `@launcher_revamped_picker_key` 時使用 |
 | gum | 可選 | `launcher-revamped` 的選單、表格和顏色；沒有它，所有命令都輸出純文字 |
@@ -80,7 +80,7 @@ run-shell ~/.tmux/plugins/tmux-launcher-revamped/launcher-revamped.tmux
 按 `prefix M-a`。選單列出 `@launcher_revamped_apps` 中的每個應用程式，預設是在彈出視窗中開啟的 lazygit 和在視窗中開啟的 yazi。插件載入前你自己綁定的選單按鍵會保留，`doctor` 會說明這一點。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `launcher-revamped apply` | 立即綁定所有按鍵；插件載入時入口點會執行它 |
 | `launcher-revamped list` | 列出 apply 會做的每個綁定；`--json` 輸出一個物件 |
 | `launcher-revamped launch ID [ARG...]` | 開啟應用程式 `ID`；後面的每個詞成為一個加引號的參數 |
@@ -92,7 +92,7 @@ run-shell ~/.tmux/plugins/tmux-launcher-revamped/launcher-revamped.tmux
 | `launcher-revamped` | 在終端機上顯示選單 |
 
 | tmux 選項 | 預設值 | 含義 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@launcher_revamped_apps` | `lazygit yazi` | 選單列出的應用程式 ID |
 | `@launcher_revamped_menu_key` | `M-a` | 選單的 prefix 按鍵；`off` 或 `none` 表示不綁定選單 |
 | `@launcher_revamped_picker_key` | 無 | fzf 應用程式選擇器的 prefix 按鍵 |
@@ -124,7 +124,7 @@ set -g @launcher_revamped_dash_group 'lazygit htop'
 ```
 
 | 欄位 | 預設值 | 含義 |
-|:------|:--------|:--------|
+| :------ | :-------- | :-------- |
 | `_key` | 無 | 應用程式自己的 prefix 按鍵 |
 | `_command` | ID | 執行的內容 |
 | `_mode` | `popup`，yazi 為 `window` | `popup`、`window` 或 `split`；彈出視窗需要 tmux 3.2 |
@@ -198,19 +198,19 @@ set -g @launcher_revamped_dash_group 'lazygit htop'
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -237,7 +237,7 @@ set -g @launcher_revamped_dash_group 'lazygit htop'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |
