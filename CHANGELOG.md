@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.2](https://github.com/tmux-revamped/tmux-launcher-revamped/compare/v3.1.1...v3.1.2) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([55335b7](https://github.com/tmux-revamped/tmux-launcher-revamped/commit/55335b7e179488298499cb975337bc40b4983dc4))
+* offer no file after a fish option's value ([9d2b24a](https://github.com/tmux-revamped/tmux-launcher-revamped/commit/9d2b24aca928a04c1efd055f55fbfbd87943db90))
+* open a group when the pane folder reads empty ([4396e24](https://github.com/tmux-revamped/tmux-launcher-revamped/commit/4396e2496bce88e9378bc4219e5af4bcceec5fe0))
+
 ## [3.1.1](https://github.com/tmux-revamped/tmux-launcher-revamped/compare/v3.1.0...v3.1.1) (2026-12-01)
 
 ### Bug Fixes
