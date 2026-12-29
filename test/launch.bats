@@ -215,6 +215,19 @@ fake_fzf() {
   [[ "${output}" == *"set-option -gq @launcher_revamped_picked htop"* ]]
 }
 
+@test "pick - the app picker drops a preview fzf would inherit" {
+  # Arrange
+  fake_fzf 'printf "%s\n" "$@" >"'"${BATS_TEST_TMPDIR}"'/fzf.args"; tail -n 1'
+  option apps 'lazygit yazi htop'
+
+  # Act
+  tool pick
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  grep -qxF -- '--no-preview' "${BATS_TEST_TMPDIR}/fzf.args"
+}
+
 @test "pick - a cancelled picker records an empty pick" {
   # Arrange
   fake_fzf 'exit 130'
