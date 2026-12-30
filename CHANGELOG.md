@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.1.3](https://github.com/tmux-revamped/tmux-launcher-revamped/compare/v3.1.2...v3.1.3) (2026-12-30)
+
+### Bug Fixes
+
+* drop the fzf preview a person sets for files ([c638a32](https://github.com/tmux-revamped/tmux-launcher-revamped/commit/c638a32ab2333cda2b2b87cfa53fc8b5f9ba0d75))
+
 ## [3.1.2](https://github.com/tmux-revamped/tmux-launcher-revamped/compare/v3.1.1...v3.1.2) (2026-12-29)
 
 ### Bug Fixes
